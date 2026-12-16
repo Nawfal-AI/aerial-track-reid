@@ -1,0 +1,17 @@
+# Same as visdrone_onnx.yaml but runs the .pt weights through Ultralytics (AGPL-3.0).
+classes: [0, 1]
+detector:
+  type: ultralytics
+  weights: models/detector.pt
+  imgsz: 1280
+  conf: 0.1
+  iou: 0.6
+embedder:
+  type: onnx
+  model: models/osnet_reid.onnx
+tracker:
+  track_buffer: 60
+  with_reid: true
+reid:
+  enabled: true
+  sim_thresh: 0.75

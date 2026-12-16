@@ -1,0 +1,24 @@
+{
+  "kind": "pseudo_mask_quality",
+  "data_source": "synthetic",
+  "device_class": "cpu",
+  "hardware": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+  "created": "2026-12-16 08:18 UTC",
+  "notes": "Noisy coloured ellipses on a noisy background. An easy case: real aerial people are small and cluttered, so expect lower numbers.",
+  "metrics": {
+    "grabcut": {
+      "n": 30,
+      "mean_iou": 0.9331631945924616,
+      "median_iou": 1.0,
+      "frac_iou_ge_0.5": 1.0,
+      "frac_iou_ge_0.75": 0.8333333333333334
+    },
+    "box_baseline": {
+      "n": 30,
+      "mean_iou": 0.6415374383604598,
+      "median_iou": 0.6917949758908555,
+      "frac_iou_ge_0.5": 0.9,
+      "frac_iou_ge_0.75": 0.0
+    }
+  }
+}

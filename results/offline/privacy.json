@@ -1,0 +1,14 @@
+{
+  "kind": "privacy_filter_and_geocage",
+  "data_source": "synthetic",
+  "device_class": "cpu",
+  "hardware": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+  "created": "2026-12-16 08:18 UTC",
+  "notes": "Synthetic scene, persons_outside mode. A person inside the property can be partly blurred when the box overlaps a blurred person outside, which errs on the safe side. Checks the logic, not that a real detector finds every person.",
+  "metrics": {
+    "persons_inside_left_untouched_by_blur": "20 of 22",
+    "persons_outside_blurred": "78 of 78",
+    "geocage_checks_passed": 4,
+    "geocage_checks_total": 4
+  }
+}

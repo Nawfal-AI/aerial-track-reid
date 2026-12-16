@@ -1,0 +1,15 @@
+{
+  "kind": "drift_monitoring_night",
+  "data_source": "synthetic",
+  "device_class": "cpu",
+  "hardware": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+  "created": "2026-12-16 08:18 UTC",
+  "notes": "Light drops to 15 percent at frame 400 of a synthetic stream. Monitors brightness, contrast and sharpness with PSI and KS.",
+  "metrics": {
+    "runs": 8,
+    "alerts_raised": 8,
+    "mean_delay_frames": 24.0,
+    "false_alarms_total": 0,
+    "decision": "retrain"
+  }
+}

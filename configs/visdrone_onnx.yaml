@@ -1,0 +1,25 @@
+# Real data configuration: ONNX detector plus ONNX re-ID network.
+# Edit the two model paths after you have trained and exported them (see docs/RUNBOOK.md).
+classes: [0, 1]            # detector class ids to track. For the VisDrone detector: 0 pedestrian, 1 people
+detector:
+  type: onnx
+  model: models/detector.onnx
+  imgsz: 1280
+  conf: 0.1
+  iou: 0.6
+embedder:
+  type: onnx
+  model: models/osnet_reid.onnx
+  input_hw: [256, 128]
+tracker:
+  track_high_thresh: 0.5
+  track_low_thresh: 0.1
+  new_track_thresh: 0.6
+  match_thresh: 0.8
+  track_buffer: 60
+  with_reid: true
+reid:
+  enabled: true
+  confirm_frames: 5
+  sim_thresh: 0.75
+  max_gap_frames: 900

@@ -1,0 +1,28 @@
+{
+  "kind": "active_learning_toy",
+  "data_source": "synthetic",
+  "device_class": "cpu",
+  "hardware": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+  "created": "2026-12-16 08:18 UTC",
+  "notes": "Logistic regression on synthetic points, 20 seeds, 12 rounds of 10 labels. Shows the protocol, not the savings on a real detector.",
+  "metrics": {
+    "random": {
+      "area_under_curve": 0.8582211538461538
+    },
+    "uncertainty": {
+      "area_under_curve": 0.8563980769230769,
+      "mean_diff": -0.0018230769230769216,
+      "std_error": 0.004058619826068566
+    },
+    "diversity": {
+      "area_under_curve": 0.8638653846153846,
+      "mean_diff": 0.005644230769230757,
+      "std_error": 0.002811956546339025
+    },
+    "hybrid": {
+      "area_under_curve": 0.8664923076923077,
+      "mean_diff": 0.008271153846153855,
+      "std_error": 0.0038095642916049725
+    }
+  }
+}

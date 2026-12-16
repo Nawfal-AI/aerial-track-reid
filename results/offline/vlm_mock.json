@@ -1,0 +1,49 @@
+{
+  "kind": "vlm_benchmark_mock",
+  "data_source": "synthetic",
+  "device_class": "cpu",
+  "hardware": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+  "created": "2026-12-16 08:18 UTC",
+  "notes": "MockVLM, not a real model. The numbers check the parser and the benchmark code. cascade_cost_example assumes 12 events in 30 minutes and 2 s per call.",
+  "metrics": {
+    "parser_by_reply_style": {
+      "json": {
+        "accuracy": 0.95,
+        "f1": 0.9253731343283583,
+        "false_alarm_rate": 0.04477611940298507,
+        "format_failure_rate": 0.0,
+        "repaired_rate": 0.0
+      },
+      "fenced_trailing_comma": {
+        "accuracy": 0.95,
+        "f1": 0.9253731343283583,
+        "false_alarm_rate": 0.04477611940298507,
+        "format_failure_rate": 0.0,
+        "repaired_rate": 1.0
+      },
+      "truncated": {
+        "accuracy": 0.95,
+        "f1": 0.9253731343283583,
+        "false_alarm_rate": 0.04477611940298507,
+        "format_failure_rate": 0.0,
+        "repaired_rate": 1.0
+      },
+      "prose": {
+        "accuracy": 0.95,
+        "f1": 0.9253731343283583,
+        "false_alarm_rate": 0.04477611940298507,
+        "format_failure_rate": 1.0,
+        "repaired_rate": 0.0
+      }
+    },
+    "cascade_cost_example": {
+      "frames": 54000,
+      "cascade_calls": 12,
+      "periodic_calls": 1800,
+      "call_reduction_factor": 150.0,
+      "cascade_gpu_s": 24.0,
+      "periodic_gpu_s": 3600.0,
+      "assumed_seconds_per_call": 2.0
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "lowlight_appearance_cue",
+  "data_source": "synthetic",
+  "device_class": "cpu",
+  "hardware": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+  "created": "2026-12-16 08:18 UTC",
+  "notes": "Rank 1 identity matching with a colour histogram after simulated darkening, mean over seeds. Tests the cue, not a detector. Thermal frames have no colour, so this cue does not apply there.",
+  "metrics": {
+    "gain_1.0|none": 0.9756681615768534,
+    "gain_1.0|gamma": 0.9756681615768534,
+    "gain_1.0|gamma_clahe": 0.9510851940614892,
+    "gain_0.5|none": 0.37788205237722355,
+    "gain_0.5|gamma": 0.7493454824446922,
+    "gain_0.5|gamma_clahe": 0.8775557822967833,
+    "gain_0.25|none": 0.37298009159290985,
+    "gain_0.25|gamma": 0.3873616812598375,
+    "gain_0.25|gamma_clahe": 0.8356033821354277,
+    "gain_0.1|none": 0.1819855412919504,
+    "gain_0.1|gamma": 0.35758409858497653,
+    "gain_0.1|gamma_clahe": 0.6657511330470066,
+    "gain_0.05|none": 0.1819855412919504,
+    "gain_0.05|gamma": 0.2839083596326792,
+    "gain_0.05|gamma_clahe": 0.6517669996598882,
+    "gain_0.02|none": 0.1819855412919504,
+    "gain_0.02|gamma": 0.28363943399061925,
+    "gain_0.02|gamma_clahe": 0.5928109848215204
+  }
+}

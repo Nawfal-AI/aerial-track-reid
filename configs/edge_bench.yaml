@@ -1,0 +1,43 @@
+# Benchmark configuration for: python -m edgebench bench configs/edge_bench.yaml outputs/edge_run1
+# The FIRST variant is the reference. Other variants report agreement with it.
+model: models/detector.onnx            # FP32 ONNX exported in project 1
+images: data/VisDrone/val/images       # evaluation images (never used for calibration)
+labels: data/VisDrone/val/labels       # YOLO txt labels with the same file stems, optional
+imgsz: 1280
+conf: 0.1
+iou: 0.6
+warmup: 30
+runs: 300                # timed iterations, batch size 1
+cache_images: 50         # frames kept in memory so that disk speed is not measured
+accuracy_images: 500     # images used for AP50 and agreement (needs labels for AP50)
+pipelined_frames: 200    # also measure a 3 stage pipelined throughput, 0 disables it
+power: auto              # auto, tegrastats, nvidia-smi or none
+intra_op_threads: 0      # 0 lets ONNX Runtime decide, set it for fair CPU comparisons
+
+variants:
+  - name: ort_cpu_fp32
+    providers: [CPUExecutionProvider]
+
+  - name: ort_cuda_fp32
+    providers: [CUDAExecutionProvider, CPUExecutionProvider]
+
+  - name: ort_tensorrt_fp16
+    providers:
+      - TensorrtExecutionProvider:
+          trt_fp16_enable: true
+          trt_engine_cache_enable: true
+          trt_engine_cache_path: engines/ort_trt_fp16
+      - CUDAExecutionProvider
+      - CPUExecutionProvider
+
+  # QDQ INT8 model made with: python -m edgebench quantize models/detector.onnx data/VisDrone/train/images models/detector_int8_qdq.onnx 1280 300
+  - name: ort_tensorrt_int8_qdq
+    model: models/detector_int8_qdq.onnx
+    providers:
+      - TensorrtExecutionProvider:
+          trt_int8_enable: true
+          trt_fp16_enable: true
+          trt_engine_cache_enable: true
+          trt_engine_cache_path: engines/ort_trt_int8
+      - CUDAExecutionProvider
+      - CPUExecutionProvider

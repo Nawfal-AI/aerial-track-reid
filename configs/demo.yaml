@@ -1,0 +1,10 @@
+# Settings used by the synthetic demo (kept for reference; the demo builds them in code).
+tracker:
+  track_buffer: 20
+  with_reid: true
+reid:
+  enabled: true
+  confirm_frames: 5
+  sim_thresh: 0.8
+embedder:
+  type: histogram
