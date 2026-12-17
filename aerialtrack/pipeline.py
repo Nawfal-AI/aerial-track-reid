@@ -30,11 +30,22 @@ def run_pipeline(frames: Iterable[np.ndarray], detector, embedder, cfg: Config, 
             feats = np.zeros((0, embedder.dim))
         tracks = tracker.update(dets[:, :5], feats, dets[:, 5])
         ids = linker.update(idx + 1, tracks) if linker is not None else {t.track_id: t.track_id for t in tracks}
+        frame_rows = {}
         for t in tracks:
             if t.track_id not in ids:
                 continue
             x1, y1, x2, y2 = t.xyxy
-            rows.append((idx + 1, ids[t.track_id], float(x1), float(y1), float(x2), float(y2), t.score, t.cls))
+            row = (idx + 1, ids[t.track_id], float(x1), float(y1), float(x2), float(y2), t.score, t.cls)
+            old = frame_rows.get(row[1])
+            if old is None:
+                frame_rows[row[1]] = row
+            else:
+                # Safety net: an identity may appear once per frame. Keep the higher score and count the drop.
+                if linker is not None:
+                    linker.duplicate_rows_dropped += 1
+                if row[6] > old[6]:
+                    frame_rows[row[1]] = row
+        rows.extend(frame_rows.values())
     return rows, linker
 
 

@@ -202,6 +202,8 @@ class ReIDLinker:
         self.cfg = cfg
         self.gallery = IdentityGallery(dim, alpha=cfg.gallery_alpha, use_faiss=cfg.use_faiss)
         self.local2gid: Dict[int, int] = {}
+        self.gid2local: Dict[int, int] = {}          # which local track currently owns each identity
+        self.duplicate_rows_dropped = 0              # filled by the pipeline safety net, expected to stay 0
         self._pending: Dict[int, Tuple[int, np.ndarray]] = {}
         self._next_gid = 1
         self.relinks: List[Tuple[int, int, int, float]] = []  # frame, local id, recovered gid, similarity
@@ -228,13 +230,18 @@ class ReIDLinker:
             if hits and hits[0].sim >= self.cfg.sim_thresh:
                 gid = hits[0].gid
                 self.relinks.append((frame_id, lid, gid, hits[0].sim))
-                # This track now owns the identity. Release it from the lost track that had it,
-                # otherwise both would report it if the tracker revives that track.
-                self.local2gid = {k: v for k, v in self.local2gid.items() if v != gid}
             else:
                 gid = self._next_gid
                 self._next_gid += 1
+            # One identity, one local track. If the identity is still bound to a local track that is lost
+            # (absent from this frame), that old track gives it up and must earn an identity again if the
+            # tracker recovers it. Without this, two tracks could report the same identity in one frame.
+            prev = self.gid2local.get(gid)
+            if prev is not None and prev != lid:
+                self.local2gid.pop(prev, None)
+                self._pending.pop(prev, None)
             self.local2gid[lid] = gid
+            self.gid2local[gid] = lid
             active.add(gid)
             self.gallery.update(gid, q, frame_id)
             del self._pending[lid]
