@@ -6,6 +6,8 @@ The system detects people and vehicles in aerial footage, keeps a stable identit
 
 A second module, `edgebench`, measures how fast and how accurate the detector is on edge hardware across precisions (FP32, FP16, INT8), with TensorRT, ONNX Runtime and Qualcomm AI Hub, and ships a CUDA preprocessing kernel. A third group of modules covers segmentation, active learning and retraining logic, vision language models, a GStreamer plugin and pipeline, 3D geometry, night and thermal handling, and privacy. Part 1 below covers tracking and re-identification, part 2 covers edge optimization, part 3 covers those additions.
 
+On real VisDrone footage the baseline tracker reaches IDF1 40.02, and identity recovery with the simple colour embedder does not improve on it. Details and conditions are in the Part 1 results.
+
 ## Part 1: what the tracking system does
 
 Pipeline, one frame at a time:
@@ -41,9 +43,42 @@ Over 10 random seeds the mean IDF1 goes from 0.608 to 0.872 and the mean number 
 
 The trade-off is visible in MOTA: a new track is held back for 5 frames until its identity is decided, which costs some missed detections. This is a controlled check of the logic with colour-coded people. It says nothing about real-world accuracy.
 
-### Real data (VisDrone-MOT, PRAI-1581 or UAV-Human)
+### Real data: VisDrone (measured)
 
-Not measured yet. The commands to produce these numbers are in docs/RUNBOOK.md. Fill this section in after running them, and report the dataset split, detector, embedder, thresholds and hardware next to every number.
+Run on a Tesla T4 on Kaggle. This is a desktop GPU, so none of these numbers describe Jetson or any other edge device.
+
+Detector: YOLOv8s starting from COCO weights, trained on VisDrone2019-DET for 30 epochs at image size 640 with batch size 16. On the 548 validation images over 10 classes it reached mAP50 0.376 and mAP50-95 0.219. For the two person classes, mAP50 was 0.399 (pedestrian) and 0.308 (people).
+
+Tracking: the first five sequences of VisDrone2019-MOT-val in name order, person only (pedestrian and people), evaluated with TrackEval. The embedder is the colour histogram test double, not a trained re-identification network.
+
+| Metric | ByteTrack baseline | With identity gallery |
+|---|---|---|
+| HOTA | 31.36 | 29.41 |
+| DetA | 25.55 | 23.56 |
+| AssA | 38.66 | 36.80 |
+| MOTA | 28.03 | 26.62 |
+| IDF1 | 40.02 | 36.18 |
+| ID switches | 278 | 190 |
+
+The identity gallery did not improve tracking on real footage. It made fewer ID switches, but it also wrote fewer boxes (16627 against 18737), and HOTA, MOTA and IDF1 were all lower. It produced 94 identities where the ground truth has 295, which suggests that different people were often merged into one identity. The colour histogram is a likely reason, but this has not been tested.
+
+IDF1 per sequence:
+
+| Sequence | Baseline | With identity gallery |
+|---|---|---|
+| uav0000086_00000_v | 53.16 | 50.24 |
+| uav0000117_02622_v | 23.20 | 19.50 |
+| uav0000137_00458_v | 32.52 | 23.46 |
+| uav0000182_00000_v | 11.03 | 10.30 |
+| uav0000268_05773_v | 0.00 | 0.00 |
+
+Both runs wrote no boxes for the last sequence, so its 1984 ground truth boxes count as misses. The cause has not been verified. It is included in the combined numbers.
+
+Conditions to keep in mind:
+
+- Settings: detector confidence 0.1, high detection threshold 0.5, new track threshold 0.6, track buffer 60 frames, gallery similarity threshold 0.75, 5 frames before an identity is assigned. The configurations are `configs/visdrone_hist_baseline.yaml` and `configs/visdrone_hist_gallery.yaml`.
+- VisDrone ignored regions are not removed before scoring, so these numbers are not comparable with the official VisDrone benchmark.
+- The result files are in `results/real`. The trained weights are not part of the repository.
 
 ## Part 2: edge optimization (edgebench and cuda)
 
@@ -63,7 +98,7 @@ What has been verified, and what has not:
 
 - Verified by tests on a CPU laptop: the benchmark harness end to end including the fallback flag, INT8 QDQ quantization, accuracy metrics, the trtexec command builders and output parsers, the tegrastats parser, the pipelined executor, and the C++ CPU reference of the CUDA kernel against OpenCV (difference below one grey level of 255, padding geometry identical).
 - Not run: anything that needs NVIDIA or Qualcomm hardware or services. No TensorRT engine was built, the CUDA kernel was not compiled, and the Qualcomm wrapper was not run, because the environment where this module was written had no GPU, no TensorRT, no CUDA compiler and no AI Hub account.
-- No Jetson, desktop GPU or Qualcomm numbers exist yet. The table below is intentionally empty and will be filled by running docs/EDGE_RUNBOOK.md on real devices.
+- No Jetson, desktop GPU or Qualcomm edge benchmark numbers exist yet. The table below is intentionally empty and will be filled by running docs/EDGE_RUNBOOK.md on real devices.
 
 Results (to be measured, one line per device, precision and tool):
 
@@ -127,7 +162,7 @@ All numbers below come from `python -m aerialtrack labdemo` and are stored in `r
 
 ### Part 3 results on real data
 
-Not measured yet. docs/LAB_RUNBOOK.md lists each step. Real result files go in `results/real`, and `python -m aerialtrack summarize` writes them into `RESULTS.md` under a separate heading.
+The Part 3 modules have not been measured on real data yet. The detector and tracking results on VisDrone are listed under Part 1. docs/LAB_RUNBOOK.md lists each step. Real result files go in `results/real`, and `python -m aerialtrack summarize` writes them into `RESULTS.md` under a separate heading.
 
 ## Quick start
 
@@ -214,8 +249,9 @@ The Kalman filter predicts where each track will be in the next frame. The Hunga
 - The offline demo is synthetic. Real aerial footage adds small objects, motion blur, camera motion, strong viewpoint change and look-alike clothing, all of which reduce embedding quality.
 - The colour histogram embedder is a test double. A trained network on aerial person data is required for meaningful real-world re-identification.
 - The tracker has no camera motion compensation. Fast drone motion will hurt IoU based association until that is added.
-- Identity recovery uses appearance and elapsed time only. It does not yet use a spatial plausibility check or a one to one assignment across several simultaneous candidates.
-- Training scripts for the detector, the re-identification network and the ONNX exports were written against the public APIs of Ultralytics and torchreid but could not be run in the environment where this repository was generated (no GPU, no datasets, no PyTorch). Everything else, including the tracker, gallery, metrics and TrackEval wrappers, is covered by tests that run on a laptop CPU.
+- Identity recovery uses appearance and elapsed time only. It does not yet use a spatial plausibility check or a one to one assignment across several simultaneous candidates. An identity belongs to only one track at a time, a rule added after a run on real footage produced the same identity twice in one frame.
+- The detector training script and the TrackEval wrappers have been run on real VisDrone data. The re-identification training script and the ONNX export of a trained network have not been run.
+- Real footage results use the colour histogram embedder only, on five validation sequences. They are a starting point, not evidence of good real-world re-identification.
 - The C++ integration is described in docs/CPP_INTEGRATION.md and is not implemented in this repository.
 - Night and thermal handling is tested on simulated darkness and a crude fake thermal image. No real night or infrared footage has been processed, and the infrared training study has not been run.
 - Segmentation, active learning on a real detector, the vision language model backends, RTSP and Jetson GStreamer pipelines, and the real geometry check were not run, for lack of a GPU, datasets, devices or flight logs. Each is labelled in its module and in the Part 3 table.

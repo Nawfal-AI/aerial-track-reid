@@ -1,0 +1,17 @@
+{
+  "kind": "detector_visdrone_det_val",
+  "data_source": "real",
+  "device_class": "desktop_gpu",
+  "hardware": "Tesla T4 on Kaggle, Ultralytics 8.4.245",
+  "created": "2026-12-17 22:37 UTC",
+  "notes": "YOLOv8s from COCO weights, VisDrone2019-DET train and val, 10 classes. Not a Jetson result.",
+  "metrics": {
+    "map50": 0.3755,
+    "map50_95": 0.2186,
+    "epochs": 30,
+    "imgsz": 640,
+    "train_images": 6471,
+    "val_images": 548,
+    "train_hours": 0.729
+  }
+}

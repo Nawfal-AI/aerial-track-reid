@@ -1,0 +1,16 @@
+# Gallery run used for the VisDrone-MOT numbers in the README (appearance association and identity recovery).
+classes: [0, 1]
+detector:
+  type: ultralytics
+  weights: models/detector.pt
+  imgsz: 640
+  conf: 0.1
+  iou: 0.6
+embedder:
+  type: histogram
+tracker:
+  track_buffer: 60
+  with_reid: true
+reid:
+  enabled: true
+  sim_thresh: 0.75

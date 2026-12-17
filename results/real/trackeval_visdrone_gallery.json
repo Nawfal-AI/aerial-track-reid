@@ -1,0 +1,16 @@
+{
+  "kind": "trackeval_visdrone_gallery",
+  "data_source": "real",
+  "device_class": "desktop_gpu",
+  "hardware": "Tesla T4 on Kaggle",
+  "created": "2026-12-17 22:37 UTC",
+  "notes": "VisDrone2019-MOT-val, first 5 sequences, person, YOLOv8s 640, colour histogram, gallery config. TrackEval.",
+  "metrics": {
+    "HOTA": 29.406963741958347,
+    "DetA": 23.56255940206074,
+    "AssA": 36.80370371183015,
+    "MOTA": 26.61556550445439,
+    "IDF1": 36.17570210178627,
+    "IDSW": 190
+  }
+}
