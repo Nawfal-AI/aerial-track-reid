@@ -8,6 +8,61 @@ A second module, `edgebench`, measures how fast and how accurate the detector is
 
 On real VisDrone footage the baseline tracker reaches IDF1 40.02, and identity recovery with the simple colour embedder does not improve on it. Details and conditions are in the Part 1 results.
 
+## Contents
+
+- [Features](#features)
+- [Installation and usage](#installation-and-usage)
+- [Configuration](#configuration)
+- [Part 1: tracking and re-identification](#part-1-what-the-tracking-system-does)
+- [Part 2: edge optimization](#part-2-edge-optimization-edgebench-and-cuda)
+- [Part 3: perception beyond boxes](#part-3-perception-beyond-boxes-segmentation-learning-loop-vlm-gstreamer-3d-night-privacy)
+- [Repository layout](#repository-layout)
+- [Using it on real footage](#using-it-on-real-footage)
+- [Limitations](#limitations)
+- [Contributing](#contributing)
+- [License](#license)
+- [References and acknowledgements](#references-and-acknowledgements)
+
+## Features
+
+- Multi-object tracking with identity recovery after occlusion
+- Edge benchmarking with ONNX Runtime, INT8 quantization and TensorRT tooling
+- Drift monitoring, active learning and retraining logic
+- Privacy blurring, geocaging, ground geolocation and a GStreamer plugin
+
+## Installation and usage
+
+Prerequisites: Git and Python 3.10 to 3.13. No GPU and no dataset are needed for the demo and the tests.
+
+```bash
+git clone https://github.com/Nawfal-AI/aerial-track-reid.git
+cd aerial-track-reid
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+python -m pytest -q
+python -m aerialtrack demo
+python -m aerialtrack labdemo
+python -m aerialtrack summarize
+```
+
+`labdemo` runs every CPU experiment of part 3 in about a minute and `summarize` turns the result files into `RESULTS.md`. For the edge module, `python -m edgebench hardware` works everywhere. The tests for it need `onnx`, which the dev extra installs.
+
+On Windows, activate with `.venv\Scripts\activate` instead.
+
+The demo prints one line per tracker variant and writes the prediction files and `results.json` to `outputs/demo`.
+
+## Configuration
+
+Settings live in YAML files in `configs/`. No `.env` file or environment variables are needed for the demo and the tests.
+
+- `demo.yaml`: the synthetic demo
+- `visdrone_ultralytics.yaml` and `visdrone_onnx.yaml`: tracking with your own models
+- `visdrone_hist_baseline.yaml` and `visdrone_hist_gallery.yaml`: the settings behind the real VisDrone numbers
+- `edge_bench.yaml`: the edge benchmark
+
+Model weights and datasets are not included. See `models/README.md`.
+
 ## Part 1: what the tracking system does
 
 Pipeline, one frame at a time:
@@ -164,26 +219,6 @@ All numbers below come from `python -m aerialtrack labdemo` and are stored in `r
 
 The Part 3 modules have not been measured on real data yet. The detector and tracking results on VisDrone are listed under Part 1. docs/LAB_RUNBOOK.md lists each step. Real result files go in `results/real`, and `python -m aerialtrack summarize` writes them into `RESULTS.md` under a separate heading.
 
-## Quick start
-
-Requires Python 3.10 or newer. No GPU and no dataset are needed for the demo and the tests.
-
-```
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-python -m pytest -q
-python -m aerialtrack demo
-python -m aerialtrack labdemo
-python -m aerialtrack summarize
-```
-
-`labdemo` runs every CPU experiment of part 3 in about a minute and `summarize` turns the result files into `RESULTS.md`. For the edge module, `python -m edgebench hardware` works everywhere. The tests for it need `onnx`, which the dev extra installs.
-
-On Windows, activate with `.venv\Scripts\activate` instead.
-
-The demo prints one line per tracker variant and writes the prediction files and `results.json` to `outputs/demo`.
-
 ## Repository layout
 
 ```
@@ -260,11 +295,17 @@ The Kalman filter predicts where each track will be in the next frame. The Hunga
 - Part 2 has no hardware results yet, and the CUDA kernel, the TensorRT engine builds and the Qualcomm wrapper are untested because the required hardware and accounts were not available (see the verification list in Part 2).
 - The edge benchmark measures a batch size of 1 through ONNX Runtime and trtexec. It does not yet include a C++ pipeline that feeds the CUDA preprocessing output directly into a TensorRT engine.
 
-## Licensing notes
+## Contributing
 
-This repository is released under the MIT licence. Ultralytics YOLO is licensed under AGPL-3.0, and it is an optional dependency used only by `UltralyticsDetector` and the training and export scripts. If AGPL does not fit your use, export a detector from another framework to ONNX in the YOLOv8 output layout, or adapt `detector.py` for a different model family. Check the licence terms of each dataset before use or redistribution.
+Bug reports and pull requests are welcome. For a major change, please open an issue first. Before you submit, install the development extra and run `python -m pytest -q`.
 
-## References
+## License
+
+This repository is released under the [MIT licence](LICENSE). Ultralytics YOLO is licensed under AGPL-3.0, and it is an optional dependency used only by `UltralyticsDetector` and the training and export scripts. If AGPL does not fit your use, export a detector from another framework to ONNX in the YOLOv8 output layout, or adapt `detector.py` for a different model family. Check the licence terms of each dataset before use or redistribution.
+
+## References and acknowledgements
+
+The tracking design builds on the ideas in the work below. The project also uses NumPy, SciPy, OpenCV, ONNX Runtime, FAISS, TrackEval and, optionally, Ultralytics.
 
 - Zhang et al., ByteTrack: Multi-Object Tracking by Associating Every Detection Box, ECCV 2022
 - Aharon et al., BoT-SORT: Robust Associations Multi-Pedestrian Tracking, 2022
