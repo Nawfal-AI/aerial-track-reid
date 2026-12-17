@@ -2,38 +2,38 @@
   "kind": "geolocation_error",
   "data_source": "synthetic",
   "device_class": "cpu",
-  "hardware": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
-  "created": "2026-12-16 08:18 UTC",
+  "hardware": "macOS-15.6.1-arm64-arm-64bit",
+  "created": "2026-12-17 10:48 UTC",
   "notes": "Flat ground, 40 m altitude, 90 degree horizontal field of view. typical_noise is 1 degree yaw and pitch, 1 m position and altitude. Pose noise only, no detector error.",
   "metrics": {
     "pitch_90|no_noise": {
-      "median_m": 2.7595332970261864e-15,
+      "median_m": 2.673771110915334e-15,
       "p90_m": 7.32410687763558e-15,
       "n": 400
     },
     "pitch_90|typical_noise": {
-      "median_m": 1.5489482199308595,
-      "p90_m": 2.8173769968221802,
+      "median_m": 1.5489482199308569,
+      "p90_m": 2.8173769968221807,
       "n": 400
     },
     "pitch_60|no_noise": {
       "median_m": 7.105427357601002e-15,
-      "p90_m": 1.432144669219779e-14,
+      "p90_m": 1.4242041728788806e-14,
       "n": 400
     },
     "pitch_60|typical_noise": {
-      "median_m": 1.9035108772730835,
-      "p90_m": 3.5638590439930757,
+      "median_m": 1.9035108772730842,
+      "p90_m": 3.5638590439930744,
       "n": 400
     },
     "pitch_45|no_noise": {
       "median_m": 7.944109290391274e-15,
-      "p90_m": 2.2748467065386707e-14,
+      "p90_m": 2.848624157938226e-14,
       "n": 400
     },
     "pitch_45|typical_noise": {
-      "median_m": 2.665392669844996,
-      "p90_m": 7.000654254884039,
+      "median_m": 2.665392669845001,
+      "p90_m": 7.000654254884056,
       "n": 400
     }
   }

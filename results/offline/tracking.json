@@ -2,8 +2,8 @@
   "kind": "tracking_identity_recovery",
   "data_source": "synthetic",
   "device_class": "cpu",
-  "hardware": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
-  "created": "2026-12-16 08:18 UTC",
+  "hardware": "macOS-15.6.1-arm64-arm-64bit",
+  "created": "2026-12-17 10:48 UTC",
   "notes": "Synthetic occlusion scenario with the built in metrics. Not real aerial footage.",
   "metrics": {
     "bytetrack_baseline": {
