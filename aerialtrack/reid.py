@@ -228,6 +228,9 @@ class ReIDLinker:
             if hits and hits[0].sim >= self.cfg.sim_thresh:
                 gid = hits[0].gid
                 self.relinks.append((frame_id, lid, gid, hits[0].sim))
+                # This track now owns the identity. Release it from the lost track that had it,
+                # otherwise both would report it if the tracker revives that track.
+                self.local2gid = {k: v for k, v in self.local2gid.items() if v != gid}
             else:
                 gid = self._next_gid
                 self._next_gid += 1
