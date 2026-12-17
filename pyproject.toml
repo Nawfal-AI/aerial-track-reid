@@ -7,7 +7,7 @@ name = "aerialtrack"
 version = "0.2.0"
 description = "Detection, tracking and re-identification for drone video, edge benchmarking, and segmentation, active learning, VLM, GStreamer, 3D, night and privacy modules"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Nawfal Abdul Malick" }]
 dependencies = [

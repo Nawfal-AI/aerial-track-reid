@@ -131,7 +131,7 @@ Not measured yet. docs/LAB_RUNBOOK.md lists each step. Real result files go in `
 
 ## Quick start
 
-Requires Python 3.9 or newer. No GPU and no dataset are needed for the demo and the tests.
+Requires Python 3.10 or newer. No GPU and no dataset are needed for the demo and the tests.
 
 ```
 python -m venv .venv

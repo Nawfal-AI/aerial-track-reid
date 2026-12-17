@@ -74,7 +74,7 @@ It prints PSI and KS per signal and writes `results/real/drift_report.json`. A r
 
 ## Step 5. Train the detector and run tracking on real footage (GPU machine)
 
-Follow docs/RUNBOOK.md steps 4 to 8 (detector training, re-ID training, ONNX export, tracking on VisDrone-MOT). Then score with TrackEval and keep the result:
+Follow docs/RUNBOOK.md steps 5 to 7 (detector training, re-ID training, ONNX export, tracking on VisDrone-MOT). Then score with TrackEval and keep the result:
 
 ```
 python scripts/run_trackeval.py outputs/trackeval results/real/trackeval_visdrone.json real
